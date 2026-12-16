@@ -6,16 +6,11 @@ public class EnemyStunned : EnemyState
     private float m_elapsed;
     private float m_stunDuration;
 
-    public EnemyStunned(Enemy enemyScript, Animator animator, float stunDuration) : base(enemyScript, animator)
+    public EnemyStunned(Enemy enemyScript, float stunDuration) : base(enemyScript)
     {
-        NavMeshAgent navAgent = enemyScript.GetComponent<NavMeshAgent>();
-        navAgent.ResetPath();
-        navAgent.velocity = Vector3.zero;
-
+        ResetPathing();
         m_stunDuration = stunDuration;
-
-        animator.SetBool("isStunned", true);
-        animator.speed = 1;
+        enemyScript.Animator.SetBool("isStunned", true);
     }
 
     public override void Execute()
@@ -23,9 +18,13 @@ public class EnemyStunned : EnemyState
         m_elapsed += Time.deltaTime;
         if (m_elapsed > m_stunDuration)
         {
-            m_animator.SetBool("isStunned", false);
-            m_enemyScript.ResetStun();
-            m_enemyScript.ChangeState(new EnemyChase(m_enemyScript, m_animator));
+            m_enemyScript.ChangeState(new EnemyChase(m_enemyScript));
         }
+    }
+
+    public override void OnExit()
+    {
+        m_enemyScript.Animator.SetBool("isStunned", false);
+        m_enemyScript.ResetStun();
     }
 }

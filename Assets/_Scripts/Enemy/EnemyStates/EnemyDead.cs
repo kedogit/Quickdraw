@@ -6,16 +6,13 @@ public class EnemyDead : EnemyState
     private float m_elapsed;
     private float m_cleanupTime;
 
-    public EnemyDead(Enemy enemyScript, Animator animator, float cleanupTime) : base(enemyScript, animator)
+    public EnemyDead(Enemy enemyScript, float cleanupTime) : base(enemyScript)
     {
         m_cleanupTime = cleanupTime;
+        m_elapsed = 0f;
+        ResetPathing();
 
-        NavMeshAgent navAgent = enemyScript.GetComponent<NavMeshAgent>();
-        navAgent.ResetPath();
-        navAgent.velocity = Vector3.zero;
-
-        animator.SetTrigger("Death");
-        animator.speed = 1;
+        enemyScript.Animator.SetTrigger("Death");
     }
 
     public override void Execute()
@@ -25,5 +22,9 @@ public class EnemyDead : EnemyState
         {
             MonoBehaviour.Destroy(m_enemyScript.gameObject);
         }
+    }
+
+    public override void OnExit()
+    {
     }
 }

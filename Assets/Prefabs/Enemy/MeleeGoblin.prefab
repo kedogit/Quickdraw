@@ -2438,6 +2438,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e8b34e6b6d6cca4a9361666f8b2d34c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_hitParticles: {fileID: 6213619859274339249, guid: a91e28b1b0a4d894b807f161a6177b65, type: 3}
+  m_bloodParticles: {fileID: 4826065304282138669, guid: e7c6f0e5de6ad67469880213b5d2afcb, type: 3}
   m_enemyScript: {fileID: 3099541446892255437}
   m_bodyPart: 1
 --- !u!136 &1162313991733236864
@@ -2645,6 +2647,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e8b34e6b6d6cca4a9361666f8b2d34c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_hitParticles: {fileID: 1034935213373066521, guid: d2268aa9963d3d24aa4e9121e4efeafe, type: 3}
+  m_bloodParticles: {fileID: 6823200998282874702, guid: 8f8fe12323625f5499b2853dd2ad3e58, type: 3}
   m_enemyScript: {fileID: 3099541446892255437}
   m_bodyPart: 0
 --- !u!136 &1117241854197508096
@@ -2976,7 +2980,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &8488305224227241176
 Transform:
   m_ObjectHideFlags: 0

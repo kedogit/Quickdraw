@@ -21,6 +21,7 @@ public class GoblinMelee : EnemyMelee
 
     private void Swing()
     {
+        StopRotation();
         if (m_grunts)
         {
             Grunt();

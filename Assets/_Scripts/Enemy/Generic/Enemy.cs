@@ -26,6 +26,7 @@ public abstract class Enemy : MonoBehaviour
 
     [Header("Stats")]
     [SerializeField] private float m_maxHP = 100f;
+    [SerializeField] private float m_turnSpeed = 75f;
     [SerializeField] protected float m_attackSpeed = 1f;
     [SerializeField] private float m_deathCleanupTime = 15f;
 
@@ -50,10 +51,15 @@ public abstract class Enemy : MonoBehaviour
     public float AttackSpeed => m_attackSpeed;
     public Transform Target => m_target;
     public ENEMY EnemyType => m_enemyType;
+    public NavMeshAgent NavAgent => m_agent;
+    public Animator Animator => m_animator;
+    public bool RotationEnabled => m_canRotate;
+    public float TurnSpeed => m_turnSpeed;
 
     protected NavMeshAgent m_agent;
     protected AudioSource m_audioSource;
     protected Transform m_target;
+    protected int m_targetMask = 0;
 
     private float m_currStun;
     private bool m_ongoingStunRecovery;
@@ -67,6 +73,8 @@ public abstract class Enemy : MonoBehaviour
     private Animator m_hpBarAnimator;
     private Animator m_stunFillAnimator;
     private Animation m_stunFlashAnimator;
+
+    private bool m_canRotate = true;
 
     private ArenaTrigger m_arenaScript;
 
@@ -84,18 +92,23 @@ public abstract class Enemy : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected virtual void Start()
     {
+        //hide HP bars
+        m_bars.SetActive(false);
+
         if (m_target == null)
         {
-            m_currentState = new EnemyIdle(this, m_animator);
+            m_currentState = new EnemyIdle(this);
         }
         else
         {
-            m_currentState = new EnemyChase(this, m_animator);
+            m_currentState = new EnemyChase(this);
         }
+
         m_currentHP = m_maxHP;
         m_agent = GetComponent<NavMeshAgent>();
         m_audioSource = GetComponent<AudioSource>();
 
+        //change to consts
         m_hpBarAnimator = m_bars.transform.Find("HPBar/Fill").GetComponent<Animator>();
         m_stunFillAnimator = m_bars.transform.Find("StunBar/Fill").GetComponent<Animator>();
         m_stunFlashAnimator = m_bars.transform.Find("StunBar/Border").GetComponent<Animation>();
@@ -116,6 +129,7 @@ public abstract class Enemy : MonoBehaviour
 
     public void ElapseGrunts()
     {
+        //makes the enemy grunt periodically
         if (m_grunts)
         {
             m_gruntsElapsed += Time.deltaTime;
@@ -128,6 +142,19 @@ public abstract class Enemy : MonoBehaviour
         }
     }
 
+    //called by states to prevent enemy rotation
+    public void StopRotation()
+    {
+        m_canRotate = false;
+    }
+
+    //called by states to resume enemy rotation
+    public void ResumeRotation()
+    {
+        m_canRotate = true;
+    }
+
+    //plays the grunt sfx
     protected void Grunt()
     {
         if (m_gruntsElapsed >= m_gruntGracePeriod)
@@ -137,6 +164,7 @@ public abstract class Enemy : MonoBehaviour
         }
     }
 
+    //randomizes next grunt time
     private float DetermineNextGruntDelay()
     {
         return Random.Range(m_gruntsMinDelay, m_gruntsMaxDelay);
@@ -146,21 +174,44 @@ public abstract class Enemy : MonoBehaviour
     {
         if (m_currentState is EnemyAttack)
         {
-            if (Vector3.Distance(this.transform.position, m_target.position) > m_agent.stoppingDistance)
-            {
-                ChangeState(new EnemyChase(this, m_animator));
-            }
-            else
+            //if target is in front, attack
+            if (TargetAhead())
             {
                 Attack();
+            }
+            else //otherwise start chasing
+            {
+                ChangeState(new EnemyChase(this));
             }
         }
     }
 
-    public void SetTarget(Transform player)
+    public virtual bool TargetAhead()
+    {
+        bool targetFound = false;
+
+        //sends a spherecast forward. if hits the target, target is in front.
+        if (Physics.SphereCast(transform.position, 1f, transform.forward, out RaycastHit hit, m_agent.stoppingDistance, m_targetMask))
+        {
+            if (hit.collider.gameObject == m_target.gameObject)
+            {
+                targetFound = true;
+            }
+        }
+
+        return targetFound;
+    }
+
+    public void SetTarget(Transform target)
     {
         //most importantly used by arena script to target player
-        m_target = player;
+        m_target = target;
+
+        //NOTE FOR FUTURE REFERENCE:
+        //each individual layer in a bitmask is represented by 0s and 1s starting from the right side of a 32-bit int.
+        //layer 7 would be [...]01000000 because it's the 7th number from the right
+        //which is why you take 1 and bitshift it by the layer's integer to get a mask containing only that layer
+        m_targetMask = 1 << target.gameObject.layer;
     }
 
     public void SetArenaScript(ArenaTrigger script)
@@ -212,11 +263,11 @@ public abstract class Enemy : MonoBehaviour
                 {
                     if (m_enemySize == EnemySize.SMALL)
                     {
-                        ChangeState(new EnemyHurt(this, m_animator));
+                        ChangeState(new EnemyHurt(this));
                     }
                     else
                     {
-                        ChangeState(new EnemyChase(this, m_animator));
+                        ChangeState(new EnemyChase(this));
                     }
                 }
             }
@@ -260,21 +311,20 @@ public abstract class Enemy : MonoBehaviour
         if (m_currStun >= m_maxStun)
         {
             m_currStun = m_maxStun;
-            m_stunParticles.SetActive(true);
-
-            //this line's goal was to set the lifetime of the stun particles appropriately so they shrink fully depending on the set stun duration
-            //it broke the particle trail because trail lifetime is tied to particle lifetime. dunno how to fix, not important for now but maybe revisit later
-            //var stunParticles = m_stunParticles.GetComponent<ParticleSystem>().main;
-            //stunParticles.startLifetime = m_stunDuration;
-
-            m_stunFlashAnimator.Play();
-            ChangeState(new EnemyStunned(this, m_animator, m_stunDuration));
+            StunEnemy();
         }
         //if stun not at max, restart the delay for stun recovery and stop any active recovery
         else
         {
             m_stunDelayCoroutine = StartCoroutine(StunRecoveryDelay());
         }
+    }
+
+    private void StunEnemy()
+    {
+        m_stunParticles.SetActive(true);
+        m_stunFlashAnimator.Play();
+        ChangeState(new EnemyStunned(this, m_stunDuration));
     }
 
     private IEnumerator StunRecoveryDelay()
@@ -333,7 +383,7 @@ public abstract class Enemy : MonoBehaviour
         AudioManager.GetInstance()?.PlaySFX(m_deathSFX, transform.position);
 
         //change state and disable agent
-        ChangeState(new EnemyDead(this, m_animator, m_deathCleanupTime));
+        ChangeState(new EnemyDead(this, m_deathCleanupTime));
         m_agent.enabled = false;
 
         //turn off each limb collider
@@ -355,6 +405,8 @@ public abstract class Enemy : MonoBehaviour
 
     public void ChangeState(EnemyState newState)
     {
+        ResumeRotation();
+        m_currentState.OnExit();
         m_currentState = newState;
     }
 }

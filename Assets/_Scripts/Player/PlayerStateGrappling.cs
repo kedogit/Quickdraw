@@ -11,12 +11,6 @@ public class PlayerStateGrappling : BasePlayerState
 
     public override void Move()
     {
-        //if player is going too fast, gradually decrease his velocity
-        if (m_body.linearVelocity.magnitude >= m_magnitudeSoftCap)
-        {
-            m_body.linearVelocity *= m_velocityTaper;
-        }
-
-        m_body.AddForce(m_playerScript.MoveVector * m_playerScript.GrappleAcceleration, ForceMode.Acceleration);
+        //AIN'T NO MOVEMENT WHILE GRAPPLIN' NO MORE
     }
 }

@@ -3,25 +3,37 @@ using UnityEngine.AI;
 
 public class EnemyChase : EnemyState
 {
-    private NavMeshAgent m_navAgent;
-
-    public EnemyChase(Enemy enemyScript, Animator animator) : base(enemyScript, animator)
+    public EnemyChase(Enemy enemyScript) : base(enemyScript)
     {
-        m_navAgent = enemyScript.GetComponent<NavMeshAgent>();
-        animator.SetBool("isRunning", true);
-        animator.speed = 1;
+        enemyScript.Animator.SetBool("isRunning", true);
     }
 
     public override void Execute()
     {
-        m_enemyScript.ElapseGrunts();
-        Vector3 targetPos = m_enemyScript.Target.position;
-        m_navAgent.SetDestination(targetPos);
-        if (m_navAgent.remainingDistance <= m_navAgent.stoppingDistance && m_navAgent.remainingDistance > 0)
+        NavMeshAgent agent = m_enemyScript.NavAgent;
+
+        //check for transition
+        if (agent.remainingDistance <= agent.stoppingDistance && agent.remainingDistance > 0) //check for distance
         {
-            m_navAgent.ResetPath();
-            m_navAgent.velocity = Vector3.zero;
-            m_enemyScript.ChangeState(new EnemyAttack(m_enemyScript, m_animator));
+            if (m_enemyScript.TargetAhead()) //check for facing
+            {
+                ResetPathing();
+                m_enemyScript.ChangeState(new EnemyAttack(m_enemyScript));
+            }
         }
+
+        //grunt
+        m_enemyScript.ElapseGrunts();
+
+        //move
+        agent.SetDestination(m_enemyScript.Target.position);
+
+        //rotate
+        Rotate();
+    }
+
+    public override void OnExit()
+    {
+        m_enemyScript.Animator.SetBool("isRunning", false);
     }
 }

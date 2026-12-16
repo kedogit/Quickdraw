@@ -2,11 +2,13 @@ using UnityEngine;
 
 public class DeathPlane : MonoBehaviour
 {
-    private void OnCollisionEnter(Collision collision)
+    private const float m_playerDamage = 999f;
+
+    private void OnTriggerEnter(Collider other)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (other.gameObject.CompareTag("Player"))
         {
-            collision.gameObject.GetComponent<Player>().Hurt(999f);
+            other.gameObject.GetComponent<Player>().Hurt(m_playerDamage);
         }
     }
 }

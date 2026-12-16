@@ -5,14 +5,10 @@ public class EnemyHurt : EnemyState
 {
     public float m_elapsed;
     public const float m_staggerTime = 0.5f;
-    public EnemyHurt(Enemy enemyScript, Animator animator) : base(enemyScript, animator)
+    public EnemyHurt(Enemy enemyScript) : base(enemyScript)
     {
-        NavMeshAgent navAgent = enemyScript.GetComponent<NavMeshAgent>();
-        navAgent.ResetPath();
-        navAgent.velocity = Vector3.zero;
-
-        animator.SetTrigger("Hurt");
-        animator.speed = 1;
+        ResetPathing();
+        enemyScript.Animator.SetTrigger("Hurt");
     }
 
     public override void Execute()
@@ -20,7 +16,11 @@ public class EnemyHurt : EnemyState
         m_elapsed += Time.deltaTime;
         if (m_elapsed > m_staggerTime)
         {
-            m_enemyScript.ChangeState(new EnemyChase(m_enemyScript, m_animator));
+            m_enemyScript.ChangeState(new EnemyChase(m_enemyScript));
         }
+    }
+
+    public override void OnExit()
+    {
     }
 }

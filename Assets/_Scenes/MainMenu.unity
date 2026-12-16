@@ -1895,6 +1895,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Orc
       objectReference: {fileID: 0}
+    - target: {fileID: 2432024781304971342, guid: f4dc93cb33d85b347b6f53f91eba68f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2742822435095356554, guid: f4dc93cb33d85b347b6f53f91eba68f3, type: 3}
       propertyPath: m_enemyScript
       value: 
@@ -1938,6 +1942,10 @@ PrefabInstance:
     - target: {fileID: 6932044512179013866, guid: ec67c960aa9edc5439ea36f1b4e3658b, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7003137806886879417, guid: ec67c960aa9edc5439ea36f1b4e3658b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8488305224227241176, guid: ec67c960aa9edc5439ea36f1b4e3658b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3531,6 +3539,10 @@ PrefabInstance:
     - target: {fileID: 3577217386623303707, guid: 1a49d73a633d459488eb5bc654df7449, type: 3}
       propertyPath: m_enemyScript
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4617401562929590468, guid: 1a49d73a633d459488eb5bc654df7449, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4690493769109862551, guid: 1a49d73a633d459488eb5bc654df7449, type: 3}
       propertyPath: m_Name
@@ -5628,6 +5640,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7003137806886879417, guid: ec67c960aa9edc5439ea36f1b4e3658b, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8488305224227241176, guid: ec67c960aa9edc5439ea36f1b4e3658b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.36
@@ -5844,9 +5860,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6373616706701010518, guid: 6af0b1d373c85b34086145bd862009d5, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 303825605}
+    - target: {fileID: 6373616706701010518, guid: 6af0b1d373c85b34086145bd862009d5, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 303825605}
+    - target: {fileID: 6373616706701010518, guid: 6af0b1d373c85b34086145bd862009d5, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: BackToMain
+      objectReference: {fileID: 0}
     - target: {fileID: 6784853662090491440, guid: 6af0b1d373c85b34086145bd862009d5, type: 3}
       propertyPath: m_Name
       value: SettingsMenu

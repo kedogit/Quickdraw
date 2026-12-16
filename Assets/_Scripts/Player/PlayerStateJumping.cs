@@ -29,19 +29,15 @@ public class PlayerStateJumping : BasePlayerState
 
     public override void Move()
     {
+        DampenUpwardsMomentum();
+
         //fetches the planar movement vector of the player
-        Vector3 currentVectorPlanar = m_body.linearVelocity;
-        currentVectorPlanar.y = 0;
+        Vector3 currentVectorPlanar = GetPlanarSpeedVector();
 
         //fetches the planar input vector of the player
-        Vector3 moveVectorPlanar = m_playerScript.MoveVector;
-        moveVectorPlanar.y = 0;
+        Vector3 moveVectorPlanar = GetPlanarInputVector();
 
-        //if player is not moving, add a little bit of force in the input direction
-        if (currentVectorPlanar.magnitude <= 0.1f)
-        {
-            m_body.AddForce(moveVectorPlanar * m_playerScript.JumpKickstart, ForceMode.Impulse);
-        }
+        AddJumpKickstart(currentVectorPlanar.magnitude, moveVectorPlanar);
 
         //rotates the player's currnet movement towards the input without changing the magnitude
         currentVectorPlanar = Vector3.RotateTowards(currentVectorPlanar, moveVectorPlanar, m_airRotationSpeed * Time.deltaTime, 0f);

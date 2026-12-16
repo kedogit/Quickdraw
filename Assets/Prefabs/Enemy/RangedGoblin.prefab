@@ -678,6 +678,7 @@ MonoBehaviour:
   m_stunRecoveryTickRate: 0.2
   m_stunRecoveryPerTick: 5
   m_maxHP: 70
+  m_turnSpeed: 90
   m_attackSpeed: 1.5
   m_deathCleanupTime: 15
   m_animator: {fileID: 4549957302754300583}

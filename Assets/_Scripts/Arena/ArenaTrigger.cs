@@ -48,7 +48,6 @@ public class ArenaTrigger : MonoBehaviour
             if (enemy.SpawnerIndex < m_spawners.Count)
             {
                 m_spawners[enemy.SpawnerIndex].SpawnMonster(enemy.enemyPrefab, this, m_player);
-                Debug.Log("Spawning enemy at " + enemy.SpawnerIndex);
             }
             else
             {

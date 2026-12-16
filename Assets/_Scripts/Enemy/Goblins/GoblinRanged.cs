@@ -38,6 +38,11 @@ public class GoblinRanged : Enemy
         m_currentArrow.transform.localScale *= m_arrowRescale;
     }
 
+    public override bool TargetAhead()
+    {
+        return true;
+    }
+
     public void LaunchArrow()
     {
         //play shoot sfx

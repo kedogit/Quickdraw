@@ -1,14 +1,32 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public struct InteractableObject
+{
+    public Interactable interactTarget;
+    public Vector3 position;
+    public int interactID;
+}
+
 public abstract class Interactable : MonoBehaviour
 {
+    [SerializeField] private int m_interactID = -1;
+
+    private InteractableObject m_interactableObject;
+
+    protected virtual void Start()
+    {
+        m_interactableObject.interactTarget = this;
+        m_interactableObject.position = transform.position;
+        m_interactableObject.interactID = m_interactID;
+    }
+
     private void OnTriggerEnter(Collider collision)
     {
         if (collision.gameObject.CompareTag("Player"))
         {
             Dictionary<string, object> eventParams = new Dictionary<string,object>();
-            eventParams.Add("Target", this);
+            eventParams.Add("InteractableObject", m_interactableObject);
 
             Observer.GetInstance().TriggerEvent(EVENT.ON_INTERACT_NEARBY, eventParams);
         }
@@ -18,7 +36,7 @@ public abstract class Interactable : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            Observer.GetInstance().TriggerEvent(EVENT.ON_INTERACT_EXIT_RANGE);
+            PlayerExitRange();
         }
     }
 
@@ -26,8 +44,15 @@ public abstract class Interactable : MonoBehaviour
     {
         //disables collider and removes interact target
         GetComponent<BoxCollider>().enabled = false;
-        Observer.GetInstance().TriggerEvent(EVENT.ON_INTERACT_EXIT_RANGE);
+        PlayerExitRange();
         GetComponent<MeshRenderer>().materials[1] = null;
+    }
+
+    private void PlayerExitRange()
+    {
+        Dictionary<string, object> eventParams = new Dictionary<string, object>();
+        eventParams.Add("ID", m_interactID);
+        Observer.GetInstance().TriggerEvent(EVENT.ON_INTERACT_EXIT_RANGE, eventParams);
     }
 
     public abstract void InteractAction();

@@ -22,24 +22,30 @@ public class Crosshair : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //listens to player bow charge level
         float bowCharge = m_playerScript.BowChargeLevel;
 
+        //adjusts rotation depending on bow charge
         Vector3 rotation = transform.eulerAngles;
         rotation.z = bowCharge * m_totalRotation;
         transform.eulerAngles = rotation;
 
+        //adjusts up reticle position depending on bow charge
         Vector2 position = m_reticleUp.anchoredPosition;
         position.y = m_startOffset - bowCharge * (m_startOffset - m_endOffset);
         m_reticleUp.anchoredPosition = position;
 
+        //adjusts right reticle position depending on bow charge
         position = m_reticleRight.anchoredPosition;
         position.x = m_startOffset - bowCharge * (m_startOffset - m_endOffset);
         m_reticleRight.anchoredPosition = position;
 
+        //adjusts down reticle position depending on bow charge
         position = m_reticleDown.anchoredPosition;
         position.y = -(m_startOffset - bowCharge * (m_startOffset - m_endOffset));
         m_reticleDown.anchoredPosition = position;
 
+        //adjusts left reticle position depending on bow charge
         position = m_reticleLeft.anchoredPosition;
         position.x = -(m_startOffset - bowCharge * (m_startOffset - m_endOffset));
         m_reticleLeft.anchoredPosition = position;

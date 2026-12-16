@@ -1,4 +1,3 @@
-using Unity.Cinemachine;
 using UnityEngine;
 
 public class OrcAnimEvent : EnemyAnimationEvent<Orc>
@@ -7,6 +6,9 @@ public class OrcAnimEvent : EnemyAnimationEvent<Orc>
     [SerializeField] private BoxCollider m_slamHitbox;
     [SerializeField] private SFX m_slamSFX;
     [SerializeField] private float m_slamHitboxDuration = 0.1f;
+    [SerializeField] private GameObject m_slamGroundParticles;
+    [SerializeField] private GameObject m_slamDebrisParticles;
+    [SerializeField] private float m_slamParticleScale = 3f;
 
     [Header("Sword")]
     [SerializeField] private BoxCollider m_swordHitbox;
@@ -28,7 +30,20 @@ public class OrcAnimEvent : EnemyAnimationEvent<Orc>
         //enable hitbox
         m_enemyScript.HandleAttackEffects(m_slamSFX, m_slamHitbox, m_slamHitboxDuration/m_attackSpeed);
 
+        //spawn particles
+        GameObject slamParticles = Instantiate(m_slamGroundParticles, m_slamHitbox.bounds.center, m_slamHitbox.transform.rotation);
+        slamParticles.transform.localScale = Vector3.one * m_slamParticleScale;
+
+        GameObject slamDebrisParticles = Instantiate(m_slamDebrisParticles, m_slamHitbox.bounds.center, m_slamHitbox.transform.rotation);
+        slamDebrisParticles.transform.localScale = Vector3.one * m_slamParticleScale;
+
         //shake camera
         ImpulseManager.GetInstance().PlayImpulse(CAMERA_EFFECT.GROUND_QUAKE);
+    }
+
+    public void JumpStart()
+    {
+        m_enemyScript.NavAgent.SetDestination(m_enemyScript.Target.position);
+        m_enemyScript.NavAgent.velocity = transform.forward * Vector3.Distance(m_enemyScript.Target.position, transform.position);
     }
 }

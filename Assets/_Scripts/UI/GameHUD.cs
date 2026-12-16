@@ -9,9 +9,6 @@ public class GameHUD : MonoBehaviour
 {
     [SerializeField] private InputActionAsset m_actions;
     [SerializeField] private GameObject m_blackScreen;
-    [SerializeField] private Animator m_hpBarAnimator;
-    [SerializeField] private GameObject m_grappleText;
-    [SerializeField] private GameObject m_interactPrompt;
     [SerializeField] private GameObject m_escMenu;
     [SerializeField] private GameObject m_settingsMenu;
     [SerializeField] private GameObject m_topLevelMenu;
@@ -23,8 +20,6 @@ public class GameHUD : MonoBehaviour
     private InputAction m_escMenuInput;
 
     private Animation m_blackScreenAnimator;
-    private const float m_grappleTextHideDelay = 2f;
-    private const float m_grappleTextFadeDuration = 0.5f;
 
     void Start()
     {
@@ -33,17 +28,11 @@ public class GameHUD : MonoBehaviour
         m_escMenuInput = m_actions.FindAction("ESCMenu");
 
         Observer.GetInstance().SubscribeTo(EVENT.ON_LEVEL_COMPLETE, OnLevelComplete);
-        Observer.GetInstance().SubscribeTo(EVENT.ON_INTERACT_NEARBY, ShowInteractPrompt);
-        Observer.GetInstance().SubscribeTo(EVENT.ON_INTERACT_EXIT_RANGE, HideInteractPrompt);
-        Observer.GetInstance().SubscribeTo(EVENT.ACQUIRED_ITEM_GRAPPLE, ShowGrappleText);
     }
 
     private void OnDestroy()
     {
         Observer.GetInstance().UnsubscribeTo(EVENT.ON_LEVEL_COMPLETE, OnLevelComplete);
-        Observer.GetInstance().UnsubscribeTo(EVENT.ON_INTERACT_NEARBY, ShowInteractPrompt);
-        Observer.GetInstance().UnsubscribeTo(EVENT.ON_INTERACT_EXIT_RANGE, HideInteractPrompt);
-        Observer.GetInstance().UnsubscribeTo(EVENT.ACQUIRED_ITEM_GRAPPLE, ShowGrappleText);
     }
 
     private void Update()
@@ -60,6 +49,12 @@ public class GameHUD : MonoBehaviour
                 m_escMenu.SetActive(true);
                 Time.timeScale = 0;
                 TriggerMenuToggleEvent(true);
+            }
+            else
+            {
+                m_escMenu.SetActive(false);
+                Time.timeScale = 1;
+                TriggerMenuToggleEvent(false);
             }
         }
     }
@@ -82,47 +77,6 @@ public class GameHUD : MonoBehaviour
         //fade text in
         Animation textAnimator = m_endScreen.transform.Find("EndText").gameObject.GetComponent<Animation>();
         textAnimator.Play();
-    }
-
-    public void UpdateHP(float currHP)
-    {
-        m_hpBarAnimator.SetFloat("Fill", currHP);
-    }
-
-    private void ShowInteractPrompt()
-    {
-        m_interactPrompt.SetActive(true);
-    }
-
-    private void HideInteractPrompt()
-    {
-        m_interactPrompt.SetActive(false);
-    }
-
-    public void ShowGrappleText()
-    {
-        m_grappleText.SetActive(true);
-        StartCoroutine(HideTextAfterDelay(m_grappleTextHideDelay, m_grappleTextFadeDuration, m_grappleText));
-    }
-
-    private IEnumerator HideTextAfterDelay(float delay, float fadeDuration, GameObject objectToHide)
-    {
-        //wait for the specified delay time
-        yield return new WaitForSeconds(delay);
-
-        //set vars for the fade
-        TextMeshProUGUI text = objectToHide.GetComponent<TextMeshProUGUI>();
-        float elapsed = 0f;
-
-        while (elapsed < fadeDuration)
-        {
-            elapsed += Time.deltaTime;
-            text.alpha = Mathf.Lerp(1f, 0f, elapsed / fadeDuration);
-            yield return null;
-        }
-
-        //set object inactive after fade completed
-        objectToHide.SetActive(false);
     }
 
     public void ResumeGame()

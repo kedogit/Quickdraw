@@ -13,7 +13,6 @@ public class Hitmarker : MonoBehaviour
 
     private Image m_hitmarkerImage;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         Observer.GetInstance().SubscribeTo(EVENT.ON_ENEMY_HURT, ShowHitmarker);
@@ -24,10 +23,12 @@ public class Hitmarker : MonoBehaviour
     {
         Observer.GetInstance().UnsubscribeTo(EVENT.ON_ENEMY_HURT, ShowHitmarker);
     }
+
     public void ShowHitmarker(Dictionary<string, object> eventParams)
     {
         string hitmarkerType = eventParams["HitmarkerType"] as string;
 
+        //picks the right color depending on hitmarker type
         if (hitmarkerType == "Critical")
         {
             m_hitmarkerImage.color = m_criticalHitColor;
@@ -41,6 +42,7 @@ public class Hitmarker : MonoBehaviour
             m_hitmarkerImage.color = m_regularHitColor;
         }
 
+        //shows hitmarker and starts erase coroutine
         m_hitMarkerImageGO.SetActive(true);
         AudioManager.GetInstance().PlaySFX(SFX.HITMARKER);
         StartCoroutine(EraseHitmarker());

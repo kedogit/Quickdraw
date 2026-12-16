@@ -6,6 +6,7 @@ public class Orc : EnemyMelee
 {
     [Header("Orc")]
     [SerializeField] private float m_swingDamage = 25f;
+    [SerializeField] private float m_swingRange = 4f;
     [SerializeField] private float m_slamDamage = 30f;
     [SerializeField] private AudioClip m_swingSFX;
 
@@ -25,26 +26,32 @@ public class Orc : EnemyMelee
         //apply the attack speed to the animator
         m_animator.speed = m_attackSpeed;
 
-        //randomly pick an attack
-        int rngFactor = UnityEngine.Random.Range(0, 2);
+        //calculate the flattened distance between the orc and the target
+        Vector3 flattenedTargetPos = m_target.position;
+        flattenedTargetPos.y = 0;
 
-        if (rngFactor == 0)
-        {
-            Swing();
-        }
-        else if (rngFactor == 1)
+        Vector3 flattenedOrcPos = transform.position;
+        flattenedTargetPos.y = 0;
+
+        if (Vector3.Distance(flattenedTargetPos, flattenedOrcPos) > m_swingRange)
         {
             JumpAttack();
+        }
+        else
+        {
+            Swing();
         }
     }
 
     private void Swing()
     {
+        StopRotation();
         m_animator.SetTrigger("Swing");
     }
 
     private void JumpAttack()
     {
+        StopRotation();
         m_animator.SetTrigger("JumpAttack");
     }
 }

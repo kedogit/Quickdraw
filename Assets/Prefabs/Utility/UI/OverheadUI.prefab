@@ -505,6 +505,7 @@ GameObject:
   - component: {fileID: 5295280549083721461}
   - component: {fileID: 1616675086145466700}
   - component: {fileID: 6427077958773447003}
+  - component: {fileID: 8543816290030665094}
   m_Layer: 5
   m_Name: OverheadUI
   m_TagString: Untagged
@@ -595,3 +596,15 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &8543816290030665094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7378341901711534279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6320aa5a65fd1314c881894d298fa1da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

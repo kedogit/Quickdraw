@@ -12,24 +12,20 @@ public class PlayerStateAirborne : BasePlayerState
 
     public override void Move()
     {
+        DampenUpwardsMomentum();
+
         if (Physics.Raycast(m_playerScript.transform.position, Vector3.down, m_rayDistance, m_playerScript.GroundLayer))
         {
             m_playerScript.ChangeState(new PlayerStateGrounded(m_playerScript));
         }
 
         //fetches the planar movement vector of the player
-        Vector3 currentVectorPlanar = m_body.linearVelocity;
-        currentVectorPlanar.y = 0;
+        Vector3 currentVectorPlanar = GetPlanarSpeedVector();
 
         //fetches the planar input vector of the player
-        Vector3 moveVectorPlanar = m_playerScript.MoveVector;
-        moveVectorPlanar.y = 0;
+        Vector3 moveVectorPlanar = GetPlanarInputVector();
 
-        //if player is not moving, add a little bit of force in the input direction
-        if (currentVectorPlanar.magnitude <= 0.1f)
-        {
-            m_body.AddForce(moveVectorPlanar * m_playerScript.JumpKickstart, ForceMode.Impulse);
-        }
+        AddJumpKickstart(currentVectorPlanar.magnitude, moveVectorPlanar);
 
         //rotates the player's current movement towards the input without changing the magnitude
         currentVectorPlanar = Vector3.RotateTowards(currentVectorPlanar, moveVectorPlanar, m_airRotationSpeed * Time.deltaTime, 0f);

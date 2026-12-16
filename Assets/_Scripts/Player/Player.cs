@@ -8,13 +8,12 @@ using UnityEngine.SceneManagement;
 public class Player : MonoBehaviour
 {
     [Header("References - General")]
+    [SerializeField] private Transform m_hookStartPoint;
     [SerializeField] private Transform m_playerBow;
     [SerializeField] private Transform m_playerCamera;
     [SerializeField] private InputActionAsset m_actions;
     [SerializeField] private GameObject m_hookHead;
     [SerializeField] private GameObject m_arrowPrefab;
-    [SerializeField] private PhysicsMaterial m_swingPhysicsMaterial;
-    [SerializeField] private GameHUD m_gameHUD;
 
     [Header("References - Audio")]
     [SerializeField] private AudioClip m_shootBowSFX;
@@ -36,6 +35,7 @@ public class Player : MonoBehaviour
     [SerializeField] private float m_doubleJumpUpForce = 2f;
     [SerializeField] private float m_doubleJumpForwardForce = 4f;
     [SerializeField] private float m_stationaryKickstartForce = 5f;
+    [SerializeField] private float m_stationaryKickstartThreshold = 0.5f;
 
     [Header("Dash")]
     [SerializeField] private float m_dashForce = 5f;
@@ -46,8 +46,18 @@ public class Player : MonoBehaviour
     [Header("Hook")]
     [SerializeField] private float m_hookDrawSpeed = 5f;
     [SerializeField] private float m_hookRange = 20f;
+    [SerializeField] private float m_hookAimLeeway = 1.5f;
+
+    [Header("Hook Rope")]
+    [SerializeField] private float m_ropeAnimRigidity = 700f;
+    [SerializeField] private float m_ropeAnimDamper = 15f;
+    [SerializeField] private int m_ropeAnimQuality = 20;
+    [SerializeField] private float m_ropeAnimIntensity = 30f;
+    [SerializeField] private float m_ropeAnimWaveCount = 3f;
+    [SerializeField] private AnimationCurve m_ropeAnimCurve;
 
     [Header("Hook - Swing")]
+    [SerializeField] private float m_grappleKickstartForce = 15f;
     [SerializeField] private float m_jointMinDistance = 0.8f;
     [SerializeField] private float m_jointMaxDistance = 0.25f;
     [SerializeField] private float m_jointSpring = 4.5f;
@@ -75,6 +85,8 @@ public class Player : MonoBehaviour
     public float DashDuration => m_dashDuration;
     public float AirDrag => m_airDrag;
     public float JumpKickstart => m_stationaryKickstartForce;
+    public float JumpKickstartThreshold => m_stationaryKickstartThreshold;
+    public float JumpForce => m_jumpForce;
     public float BowChargeLevel => m_bowChargeNormalized;
 
 
@@ -98,7 +110,6 @@ public class Player : MonoBehaviour
     private Vector3 m_moveVector;
     private Vector3 m_inputVector;
     private LayerMask m_groundLayer;
-
     private BasePlayerState m_currentState;
 
     //jump related
@@ -119,12 +130,16 @@ public class Player : MonoBehaviour
     private Vector3 m_currentHookPosition;
     private Vector3 m_hookAnchor;
     private SpringJoint m_joint;
-    private Transform m_hookStartPoint;
     private LineRenderer m_hookLineRenderer;
     private Transform m_hookHeadInstance;
     private Action m_grappleAction;
     private Coroutine m_ropeCoroutine;
     private LayerMask m_grappleMask;
+
+    //hook rope related
+    private float m_ropeAnimCurrentVelocity;
+    private float m_ropeAnimTarget;
+    private float m_ropeAnimValue;
 
     //checkpoint
     private Vector3 m_checkpointPos;
@@ -145,27 +160,19 @@ public class Player : MonoBehaviour
     private const float m_instaKillDamage = 999f;
 
     //interactions
-    private Interactable m_interactTarget;
+    private List<InteractableObject> m_interactTargets;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         ChangeState(new PlayerStateAirborne(this));
-
-        m_jump = m_actions.FindAction("Jump");
-        m_dash = m_actions.FindAction("Dash");
-        m_move = m_actions.FindAction("Move");
-        m_hook = m_actions.FindAction("Hook");
-        m_shoot = m_actions.FindAction("Shoot");
-        m_interact = m_actions.FindAction("Interact");
-
-        m_actions.FindActionMap("Player").Enable();
+        SetActionMaps();
+        EnableAllInputs();
 
         m_body = GetComponent<Rigidbody>();
         m_hookLineRenderer = GetComponent<LineRenderer>();
         m_collider = GetComponent<CapsuleCollider>();
-        m_hookStartPoint = transform.Find("HookStart");
         m_grappleMask = LayerMask.GetMask("Enemy", "Grappleable");
 
         m_bowAnimator = m_playerBow.GetComponent<Animator>();
@@ -179,10 +186,6 @@ public class Player : MonoBehaviour
         m_currentHP = m_maxHP;
 
         StartCoroutine(LoadArrow());
-
-        Cursor.lockState = CursorLockMode.Locked;
-
-        m_gameHUD.UpdateHP(m_currentHP);
 
         m_playerHasGrapple = PlayerPrefs.GetInt("hasGrapple") == 1 ? true : false;
 
@@ -198,6 +201,7 @@ public class Player : MonoBehaviour
 
 
         m_groundLayer = LayerMask.GetMask("Ground");
+        m_interactTargets = new List<InteractableObject>();
     }
 
     private void OnDestroy()
@@ -211,6 +215,16 @@ public class Player : MonoBehaviour
         Observer.GetInstance().UnsubscribeTo(EVENT.ON_INTERACT_EXIT_RANGE, ClearInteractTarget);
         Observer.GetInstance().UnsubscribeTo(EVENT.ACQUIRED_ITEM_GRAPPLE, AcquireGrapple);
         #endregion
+    }
+
+    private void SetActionMaps()
+    {
+        m_jump = m_actions.FindAction("Jump");
+        m_dash = m_actions.FindAction("Dash");
+        m_move = m_actions.FindAction("Move");
+        m_hook = m_actions.FindAction("Hook");
+        m_shoot = m_actions.FindAction("Shoot");
+        m_interact = m_actions.FindAction("Interact");
     }
 
     // Update is called once per frame
@@ -233,11 +247,10 @@ public class Player : MonoBehaviour
         RotateBody();
     }
 
-    public void SetReferences(Transform playerCam, Transform playerBow, GameHUD gameHUD)
+    public void SetReferences(Transform playerCam, Transform playerBow)
     {
         m_playerCamera = playerCam;
         m_playerBow = playerBow;
-        m_gameHUD = gameHUD;
     }
 
     public bool CheckGrounded()
@@ -270,21 +283,46 @@ public class Player : MonoBehaviour
 
     private void SetInteractTarget(Dictionary<string, object> eventParams)
     {
-        m_interactTarget = (Interactable)eventParams["Target"];
+        InteractableObject interactObject = (InteractableObject)eventParams["InteractableObject"];
+        m_interactTargets.Insert(0, interactObject);
     }
 
-    private void ClearInteractTarget()
+    private void ClearInteractTarget(Dictionary<string, object> eventParams)
     {
-        m_interactTarget = null;
+        int id = (int)eventParams["ID"];
+
+        //finds the interact target with the proper ID and removes it from the list
+        int targetIndex = m_interactTargets.FindIndex(target => target.interactID == id);
+        m_interactTargets.RemoveAt(targetIndex);
+
+        //if no more interact targets, trigger event
+        if (m_interactTargets.Count == 0)
+        {
+            Observer.GetInstance().TriggerEvent(EVENT.ON_INTERACT_TARGETS_CLEARED);
+        }
     }
 
     private void Interact()
     {
         if (m_interact.WasPressedThisFrame())
         {
-            if (m_interactTarget != null)
+            if (m_interactTargets.Count > 0)
             {
-                m_interactTarget.InteractAction();
+                float currentClosestDistance = Mathf.Infinity;
+                int currentClosestIndex = 0;
+
+                //loops through interact targets and calculates distance. finds the closest one to interact with
+                for (int i = 0; i < m_interactTargets.Count; i++)
+                {
+                    float distance = Vector3.Distance(transform.position, m_interactTargets[i].position);
+                    if (distance > currentClosestDistance)
+                    {
+                        currentClosestDistance = distance;
+                        currentClosestIndex = i;
+                    }
+                }
+
+                m_interactTargets[currentClosestIndex].interactTarget.InteractAction();
             }
         }
     }
@@ -445,20 +483,18 @@ public class Player : MonoBehaviour
             m_currentHP -= damage;
             StartCoroutine(InvincibilityWindow());
 
-            //update hud
-            m_gameHUD.UpdateHP(m_currentHP);
+            //trigger hurt event
+            Dictionary<string, object> eventParams = new Dictionary<string, object>();
+            eventParams.Add("HPPercent", (m_currentHP / m_maxHP) * 100);
+            Observer.GetInstance().TriggerEvent(EVENT.ON_PLAYER_HURT, eventParams);
+
+            //trigger the camera effect
+            ImpulseManager.GetInstance()?.PlayImpulse(CAMERA_EFFECT.DAMAGE_TAKEN);
 
             //die if 0 hp, otherwise trigger hurt event
             if (m_currentHP <= 0)
             {
                 Die();
-            }
-            else
-            {
-                Dictionary<string, object> eventParams = new Dictionary<string, object>();
-                eventParams.Add("HPPercent", (m_currentHP / m_maxHP) * 100);
-                Observer.GetInstance().TriggerEvent(EVENT.ON_PLAYER_HURT, eventParams);
-                ImpulseManager.GetInstance()?.PlayImpulse(CAMERA_EFFECT.DAMAGE_TAKEN);
             }
         }
     }
@@ -475,8 +511,11 @@ public class Player : MonoBehaviour
         //trigger death event
         Observer.GetInstance().TriggerEvent(EVENT.ON_PLAYER_DEATH);
 
-        //placeholder, reloads scene for now
+        //reloads scene
         TransitionManager.GetInstance()?.ChangeScene("PrototypeLevel");
+
+        //disables player input
+        m_actions.FindActionMap("Player").Disable();
 
         #if UNITY_EDITOR
         SceneManager.LoadScene("PrototypeLevel");
@@ -505,11 +544,14 @@ public class Player : MonoBehaviour
 
                 //attach a rigidbody to the arrow and add the force to it
                 Rigidbody arrowBody = m_currentArrow.AddComponent<Rigidbody>();
+                arrowBody.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
                 m_currentArrow.transform.LookAt(target);
                 m_currentArrow.transform.parent = null;
-                m_currentArrow.transform.position = m_playerCamera.position;
-                arrowBody.AddForce(m_playerCamera.forward * m_arrowForce * m_bowChargeNormalized, ForceMode.Impulse);
+
+                //calculate the direction vector to shoot towards center of screen and add the force to the arrow
+                Vector3 arrowDirectionVector = (target - m_currentArrow.transform.position).normalized;
+                arrowBody.AddForce(arrowDirectionVector * m_arrowForce * m_bowChargeNormalized, ForceMode.Impulse);
 
                 //enable trail renderer
                 m_currentArrow.GetComponent<TrailRenderer>().enabled = true;
@@ -544,6 +586,7 @@ public class Player : MonoBehaviour
             {
                 //if released too early, reset charge
                 m_bowChargeTime = 0;
+                m_bowChargeNormalized = 0;
                 m_bowAnimator.SetFloat("BowCharge", 0);
             }
         }
@@ -591,7 +634,7 @@ public class Player : MonoBehaviour
             {
                 //send a raycast to find a hit target (ADD LAYERMASK TO THE RAYCAST CALL LATER)
                 RaycastHit hit;
-                if (Physics.Raycast(m_playerCamera.position, m_playerCamera.forward, out hit, m_hookRange, m_grappleMask))
+                if (Physics.SphereCast(m_playerCamera.position, m_hookAimLeeway, m_playerCamera.forward, out hit, m_hookRange, m_grappleMask))
                 {
                     //play throw sfx
                     AudioManager.GetInstance()?.PlaySFX(SFX.GRAPPLING_HOOK_THROW);
@@ -612,7 +655,8 @@ public class Player : MonoBehaviour
                     m_hookAnchor = hit.point;
 
                     //set line renderer parameters and vars to ready it for the drawrope function
-                    m_hookLineRenderer.positionCount = 2;
+                    ResetRopeAnimation(); //
+                    m_hookLineRenderer.positionCount = m_ropeAnimQuality + 1; //
                     m_currentHookPosition = m_hookStartPoint.position;
 
                     //instantiate the hook anchor model
@@ -629,17 +673,18 @@ public class Player : MonoBehaviour
     private IEnumerator DrawRope()
     {
         //while rope hasn't reached the anchor point and line renderer is still active, draw the rope gradually
-        while (m_drawRopeTimer < m_hookDrawSpeed && m_hookLineRenderer.positionCount == 2)
+        while (m_drawRopeTimer < m_hookDrawSpeed && m_hookLineRenderer.positionCount > 0)
         {
+            //increase the timer
             m_drawRopeTimer += Time.deltaTime;
 
             //lerp for gradual creation of the line
             m_currentHookPosition = Vector3.Lerp(m_hookStartPoint.position, m_hookAnchor, m_drawRopeTimer / m_hookDrawSpeed);
 
-            //set start and end point for the line renderer
-            m_hookLineRenderer.SetPosition(0, m_hookStartPoint.position);
-            m_hookLineRenderer.SetPosition(1, m_currentHookPosition);
+            //animate the rope
+            AnimateRope();
 
+            //set the hook head model to the tip of the rope
             m_hookHeadInstance.position = m_currentHookPosition;
             yield return null;
         }
@@ -651,12 +696,41 @@ public class Player : MonoBehaviour
         //play hook hit sfx
         AudioManager.GetInstance()?.PlaySFX(SFX.GRAPPLING_HOOK_LAND, m_hookHeadInstance.position);
 
-        //keep updating the start of the line renderer (player pos)
-        while (m_hookLineRenderer.positionCount == 2)
+        //m_hookLineRenderer.positionCount = 2;
+        //m_hookLineRenderer.SetPosition(1, m_currentHookPosition);
+
+        //keep animating the rope
+        while (m_hookLineRenderer.positionCount > 0)
         {
-            m_hookLineRenderer.SetPosition(0, m_hookStartPoint.position);
+            AnimateRope();
             yield return null;
         }
+    }
+
+    private void AnimateRope()
+    {
+        //advance the curve
+        float direction = m_ropeAnimTarget - m_ropeAnimValue >= 0 ? 1f : -1f;
+        float force = Mathf.Abs(m_ropeAnimTarget - m_ropeAnimValue) * m_ropeAnimRigidity;
+        m_ropeAnimCurrentVelocity += (force * direction - m_ropeAnimCurrentVelocity * m_ropeAnimDamper) * Time.deltaTime;
+        m_ropeAnimValue += m_ropeAnimCurrentVelocity * Time.deltaTime;
+
+        //determine the up direction of the rope to orient the animation
+        Vector3 ropeUp = Quaternion.LookRotation((m_hookAnchor - m_hookStartPoint.position).normalized) * Vector3.up;
+
+        //create the vertices
+        for (int i = 0; i < m_ropeAnimQuality + 1; i++)
+        {
+            float delta = i / (float)m_ropeAnimQuality;
+            Vector3 offset = ropeUp * Mathf.Sin(delta * m_ropeAnimWaveCount * Mathf.PI) * m_ropeAnimValue * m_ropeAnimCurve.Evaluate(delta);
+            m_hookLineRenderer.SetPosition(i, Vector3.Lerp(m_hookStartPoint.position, m_currentHookPosition, delta) + offset);
+        }
+    }
+
+    private void ResetRopeAnimation()
+    {
+        m_ropeAnimCurrentVelocity = m_ropeAnimIntensity;
+        m_ropeAnimValue = 0f;
     }
 
     private void GrappleExitHandling()
@@ -694,8 +768,7 @@ public class Player : MonoBehaviour
 
     private void Swing()
     {
-        //set friction to null during hook swing
-        m_collider.material = m_swingPhysicsMaterial;
+        m_body.AddForce((m_hookAnchor - transform.position) * m_grappleKickstartForce, ForceMode.Impulse);
 
         //store the point of impact, add a spring joint to the player
         m_joint = gameObject.AddComponent<SpringJoint>();
@@ -719,6 +792,13 @@ public class Player : MonoBehaviour
         m_body.AddForce((m_hookAnchor - transform.position) * m_zipSpeed + Vector3.up * m_zipHopHeight, ForceMode.Impulse);
         StopGrapple();
     }
+
+    private void AcquireGrapple()
+    {
+        //allows grapple usage and saves it to playerprefs
+        m_playerHasGrapple = true;
+        PlayerPrefs.SetInt("hasGrapple", 1);
+    }
     #endregion
 
     public void TogglePlayerInputs(Dictionary<string, object> eventParams)
@@ -729,8 +809,7 @@ public class Player : MonoBehaviour
         }
         else
         {
-            m_actions.FindActionMap("Player").Enable();
-            Cursor.lockState = CursorLockMode.Locked;
+            EnableAllInputs();
         }
     }
 
@@ -740,10 +819,9 @@ public class Player : MonoBehaviour
         Cursor.lockState = CursorLockMode.Confined;
     }
 
-    private void AcquireGrapple()
+    private void EnableAllInputs()
     {
-        //allows grapple usage and saves it to playerprefs
-        m_playerHasGrapple = true;
-        PlayerPrefs.SetInt("hasGrapple", 1);
+        m_actions.FindActionMap("Player").Enable();
+        Cursor.lockState = CursorLockMode.Locked;
     }
 }

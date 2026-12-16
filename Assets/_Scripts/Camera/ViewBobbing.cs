@@ -24,7 +24,8 @@ public class ViewBobbing : MonoBehaviour
     [SerializeField] private float m_rotationSmoothing = 10f;
 
     [Header("Bob")]
-    [SerializeField] private float m_bobSpeed = 1f;
+    [SerializeField] private float m_bobIdleSpeed = 0.6f;
+    [SerializeField] private float m_bobActiveSpeed = 1f;
     [SerializeField] private Vector3 m_bobIntensity = Vector3.one * 0.025f;
     [SerializeField] private Vector3 m_maxBob = Vector3.one * 0.01f;
 
@@ -60,7 +61,7 @@ public class ViewBobbing : MonoBehaviour
     private void UpdateVectors()
     {
         m_moveVector = m_moveAction.ReadValue<Vector2>().normalized;
-        m_lookVector = m_lookAction.ReadValue<Vector2>().normalized;
+        m_lookVector = m_lookAction.ReadValue<Vector2>();//.normalized;
     }
 
     private void CalculateSwayMovement()
@@ -116,8 +117,10 @@ public class ViewBobbing : MonoBehaviour
         //check if player is grounded to only bob on the ground
         bool playerGrounded = m_playerScript.CheckGrounded();
 
+        float playerVelocity = playerGrounded ? m_playerBody.linearVelocity.magnitude : 1f;
+
         //advance speed curve over time by taking into account player speed if grounded
-        m_speedCurve += (Time.deltaTime * (playerGrounded ? m_playerBody.linearVelocity.magnitude : 1f) * m_bobSpeed) + 0.01f;
+        m_speedCurve += Time.deltaTime * (playerVelocity * m_bobActiveSpeed + m_bobIdleSpeed);
 
         if (!m_doBob)
         {

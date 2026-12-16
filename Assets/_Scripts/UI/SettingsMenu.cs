@@ -91,7 +91,7 @@ public class SettingsMenu : MonoBehaviour
         PlayerPrefs.SetFloat(playerPrefKey, newValue);
     }
 
-    public void SaveSettings()
+    private void SaveSettings()
     {
         PlayerPrefs.Save();
 
@@ -109,8 +109,9 @@ public class SettingsMenu : MonoBehaviour
         PlayerPrefs.SetInt("CameraShake", boolToInt);
     }
 
-    //private void OnDisable()
-    //{
-    //    SaveSettings();
-    //}
+    private void OnDisable()
+    {
+        SaveSettings();
+    }
+
 }

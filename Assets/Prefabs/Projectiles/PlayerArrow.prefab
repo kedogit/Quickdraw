@@ -416,6 +416,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cab20dd2aa6593246b3eb5bb392b9b34, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_hitParticles: {fileID: 6213619859274339249, guid: a91e28b1b0a4d894b807f161a6177b65, type: 3}
 --- !u!96 &2741644057470099185
 TrailRenderer:
   serializedVersion: 3

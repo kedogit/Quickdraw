@@ -106,7 +106,7 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 UnusedAssets/
 Assets/Asset Cleaner/
-Assets/Asset Cleaner.meta
 Assets/Art/
-Assets/Art.meta
 Assets/Sound/
+Assets/JMO Assets \[Import\]/
+Old Builds/

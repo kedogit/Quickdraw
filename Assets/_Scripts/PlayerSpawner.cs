@@ -9,15 +9,20 @@ public class PlayerSpawner : MonoBehaviour
     [SerializeField] private GameObject m_audioManager;
     [SerializeField] private GameObject m_impulseManager;
 
+    //reworking this eventually to point to scripts instead
+    private const string m_fpsCameraPath = "VCAM-FPSView";
+    private const string m_bowPath = "VCAM-FPSView/HandPivot/NewPlayerBow";
+    private const string m_cameraAnchorPath = "CameraAnchor";
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         //create and store the impulse manager
-        GameObject impulseManager = Instantiate(m_impulseManager);
+        GameObject impulseManager = Instantiate(m_impulseManager, Vector3.zero, Quaternion.identity);
         impulseManager.SetActive(true);
 
         //create and store the audio manager
-        GameObject audioManager = Instantiate(m_audioManager);
+        GameObject audioManager = Instantiate(m_audioManager, Vector3.zero, Quaternion.identity);
         audioManager.SetActive(true);
 
         //determine player start pos depending on game state
@@ -50,7 +55,7 @@ public class PlayerSpawner : MonoBehaviour
         }
 
         //create and store the HUD
-        GameObject gameHUD = Instantiate(m_gameHUD);
+        GameObject gameHUD = Instantiate(m_gameHUD, Vector3.zero, Quaternion.identity);
         gameHUD.SetActive(true);
 
         //create and store the player at the proper start pos
@@ -58,13 +63,13 @@ public class PlayerSpawner : MonoBehaviour
         player.SetActive(true);
 
         //create and store the cameras
-        GameObject cameras = Instantiate(m_cameras);
+        GameObject cameras = Instantiate(m_cameras, Vector3.zero, Quaternion.identity);
         cameras.SetActive(true);
 
         //grab necessary transforms
-        Transform fpsCamera = cameras.transform.Find("VCAM-FPSView");
-        Transform playerBow = cameras.transform.Find("VCAM-FPSView/HandPivot/NewPlayerBow");
-        Transform playerCamAnchor = player.transform.Find("CameraAnchor");
+        Transform fpsCamera = cameras.transform.Find(m_fpsCameraPath);
+        Transform playerBow = cameras.transform.Find(m_bowPath);
+        Transform playerCamAnchor = player.transform.Find(m_cameraAnchorPath);
 
         //set the camera's original rotation to match the spawner rotation
         CinemachinePanTilt cameraPanTiltComponent = fpsCamera.GetComponent<CinemachinePanTilt>();
@@ -72,7 +77,7 @@ public class PlayerSpawner : MonoBehaviour
         cameraPanTiltComponent.PanAxis.Value = startPan;
 
         //set player script references
-        player.GetComponent<Player>().SetReferences(fpsCamera, playerBow, gameHUD.GetComponent<GameHUD>());
+        player.GetComponent<Player>().SetReferences(fpsCamera, playerBow);
 
         //set camera tracking target
         fpsCamera.gameObject.GetComponent<CinemachineCamera>().Target.TrackingTarget = playerCamAnchor;

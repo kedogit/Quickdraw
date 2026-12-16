@@ -32,15 +32,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2638742179085348296}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.08715571, y: -0.0001738687, z: -0.0000152115335, w: 0.9961947}
-  m_LocalPosition: {x: 57.02, y: 12.19, z: 88.53999}
+  m_LocalRotation: {x: -0.646489, y: 0.28644717, z: 0.28644717, w: 0.646489}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7317499544956126488}
   - {fileID: 3283064207045806912}
   m_Father: {fileID: 4060223861481303389}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 86.04, y: 0, z: 0}
 --- !u!114 &2219158357105959032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112,7 +112,7 @@ MonoBehaviour:
   ReferenceFrame: 1
   RecenterTarget: 0
   PanAxis:
-    Value: -0.019999992
+    Value: 47.794464
     Center: 0
     Range: {x: -180, y: 180}
     Wrap: 1
@@ -122,7 +122,7 @@ MonoBehaviour:
       Time: 2
     Restrictions: 0
   TiltAxis:
-    Value: -9.999996
+    Value: -90
     Center: 0
     Range: {x: -90, y: 90}
     Wrap: 0
@@ -180,7 +180,7 @@ MonoBehaviour:
         Gain: -1
         LegacyInput: 
         LegacyGain: 1
-        CancelDeltaTime: 0
+        CancelDeltaTime: 1
       InputValue: -0
       Driver:
         AccelTime: 0
@@ -193,7 +193,7 @@ MonoBehaviour:
         Gain: -100
         LegacyInput: 
         LegacyGain: 1
-        CancelDeltaTime: 0
+        CancelDeltaTime: 1
       InputValue: -0
       Driver:
         AccelTime: 0
@@ -292,8 +292,9 @@ MonoBehaviour:
   m_maxSwayRotation: 5
   m_moveSmoothing: 2
   m_rotationSmoothing: 2
-  m_bobSpeed: 0.5
-  m_bobIntensity: {x: 0.1, y: 0.1, z: 0.1}
+  m_bobIdleSpeed: 0.6
+  m_bobActiveSpeed: 0.8
+  m_bobIntensity: {x: 0.1, y: 0.05, z: 0.1}
   m_maxBob: {x: 0.1, y: 0.1, z: 0.1}
   m_bobRotationIntensity: {x: 5, y: 5, z: 5}
 --- !u!1 &6475675021166768107
@@ -321,7 +322,7 @@ Transform:
   m_GameObject: {fileID: 6475675021166768107}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.22467293, y: 2.303633, z: -12.696445}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -356,13 +357,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9158513898873277116}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.08715571, y: -0.0001738687, z: -0.0000152115335, w: 0.9961947}
-  m_LocalPosition: {x: 57.02, y: 12.19, z: 88.53999}
+  m_LocalRotation: {x: -0.646489, y: 0.28644717, z: 0.28644717, w: 0.646489}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4060223861481303389}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 86.04, y: 0, z: 0}
 --- !u!114 &3268835641347774351
 MonoBehaviour:
   m_ObjectHideFlags: 0
